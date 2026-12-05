@@ -20,6 +20,8 @@ import {
   reverseGeocode,
 } from "@/lib/geo";
 import { cn } from "@/lib/utils";
+import { normalizeKenyanPhone } from "@/lib/phone";
+import { MIN_NAME_LENGTH } from "@/lib/business-application-rules";
 import { ButtonLoader } from "@/components/ui/button-loader";
 
 const STEPS = ["Business details", "Location & delivery", "Choose plan", "Payment"];
@@ -86,7 +88,8 @@ const EMPTY_DRAFT: RegistrationDraft = {
   deliveryTime: "45",
   plan: "growth",
   billingPhone: "",
-  autoCharge: true,
+  // Recurring-charge consent is opt-in: never pre-ticked.
+  autoCharge: false,
   location: null,
   locationArea: "",
   locationStreet: "",
@@ -144,9 +147,14 @@ function validateStep(step: number, draft: RegistrationDraft): Errors {
   const errors: Errors = {};
 
   if (step === 0) {
-    if (!draft.businessName.trim()) errors.businessName = "Required";
-    if (!draft.ownerName.trim()) errors.ownerName = "Required";
+    const businessName = draft.businessName.trim();
+    if (!businessName) errors.businessName = "Required";
+    else if (businessName.length < MIN_NAME_LENGTH) errors.businessName = `At least ${MIN_NAME_LENGTH} characters`;
+    const ownerName = draft.ownerName.trim();
+    if (!ownerName) errors.ownerName = "Required";
+    else if (ownerName.length < MIN_NAME_LENGTH) errors.ownerName = `At least ${MIN_NAME_LENGTH} characters`;
     if (!draft.phone.trim()) errors.phone = "Required";
+    else if (!normalizeKenyanPhone(draft.phone)) errors.phone = "Enter a Kenyan number, e.g. 0712 345 678";
     const email = draft.email.trim();
     if (!email) errors.email = "Required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email";
@@ -413,9 +421,9 @@ export function BusinessRegister() {
             Karibu, {draft.businessName.trim() || "friend"}!
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Your business profile is set up on the{" "}
-            <strong className="text-foreground">{selected.name}</strong> plan. Your 14-day free trial
-            starts today, and your details are saved so you can start taking orders right away.
+            Your application for the <strong className="text-foreground">{selected.name}</strong> plan is
+            in. We review every new station before customers can see it. Once it&apos;s approved, you finish
+            your listing in the dashboard and start your 14-day free trial.
           </p>
 
           <dl className="mt-6 space-y-2 rounded-2xl bg-muted/50 p-5 text-left text-sm">
@@ -520,34 +528,6 @@ export function BusinessRegister() {
                   >
                     {switchingAccount ? "Signing out…" : "Sign out and create owner account"}
                   </Button>
-                </div>
-              )}
-              {ownerSession === "anonymous" && (
-                <div className="rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/5 p-4">
-                  <p className="text-sm font-semibold text-foreground">Create your business owner account</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Your application is private to this account. We never save your password in the registration draft.
-                  </p>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <Field label="Password" required>
-                      <Input
-                        type="password"
-                        minLength={8}
-                        value={accountPassword}
-                        onChange={(e) => setAccountPassword(e.target.value)}
-                        autoComplete="new-password"
-                      />
-                    </Field>
-                    <Field label="Confirm password" required>
-                      <Input
-                        type="password"
-                        minLength={8}
-                        value={accountPasswordConfirm}
-                        onChange={(e) => setAccountPasswordConfirm(e.target.value)}
-                        autoComplete="new-password"
-                      />
-                    </Field>
-                  </div>
                 </div>
               )}
               <Field label="Business name" required error={errors.businessName}>
@@ -916,6 +896,34 @@ export function BusinessRegister() {
               <p className="text-xs text-muted-foreground">
                 No card, no hidden fees. We&apos;ll remind you before any charge.
               </p>
+              {ownerSession === "anonymous" && (
+                <div className="rounded-2xl border border-[var(--brand)]/20 bg-[var(--brand)]/5 p-4">
+                  <p className="text-sm font-semibold text-foreground">Create your business owner account</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Your application is private to this account. We never save your password in the registration draft.
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <Field label="Password" required>
+                      <Input
+                        type="password"
+                        minLength={8}
+                        value={accountPassword}
+                        onChange={(e) => setAccountPassword(e.target.value)}
+                        autoComplete="new-password"
+                      />
+                    </Field>
+                    <Field label="Confirm password" required>
+                      <Input
+                        type="password"
+                        minLength={8}
+                        value={accountPasswordConfirm}
+                        onChange={(e) => setAccountPasswordConfirm(e.target.value)}
+                        autoComplete="new-password"
+                      />
+                    </Field>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

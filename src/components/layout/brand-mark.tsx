@@ -3,20 +3,26 @@ import { cn } from "@/lib/utils";
 import { MajiMark } from "@/components/layout/maji-mark";
 
 export function BrandMark({
+  href = "/",
   className,
   dark,
   showTagline = false,
   compact = false,
+  iconOnlyOnMobile = false,
 }: {
+  /** Where the mark links to (the dashboard links home too, by default). */
+  href?: string;
   className?: string;
   dark?: boolean;
   showTagline?: boolean;
   /** Tighter icon and wordmark sized for the fixed header. */
   compact?: boolean;
+  /** Hide the wordmark below the `sm` breakpoint (crowded headers); the link keeps its label. */
+  iconOnlyOnMobile?: boolean;
 }) {
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="MajiFlow home"
       className={cn(
         "group inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]",
@@ -31,7 +37,7 @@ export function BrandMark({
       >
         <MajiMark />
       </span>
-      <span className="flex flex-col leading-none">
+      <span className={cn("flex-col leading-none", iconOnlyOnMobile ? "hidden sm:flex" : "flex")}>
         <span
           className={cn(
             "font-display font-semibold tracking-tight",

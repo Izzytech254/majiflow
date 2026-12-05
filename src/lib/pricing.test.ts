@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeCartTotals, deliveryFeeForStation, lineSubtotal } from "@/lib/pricing";
+import { computeCartTotals, deliveryFeeForStation, feeStations, lineSubtotal } from "@/lib/pricing";
 
 const BIO = { id: "bio", deliveryFee: 120, freeDeliveryAbove: 1000 };
 const TRU = { id: "tru", deliveryFee: 80, freeDeliveryAbove: 500 };
@@ -29,6 +29,16 @@ describe("deliveryFeeForStation", () => {
 
   it("never charges for an empty group", () => {
     expect(deliveryFeeForStation(0, BIO)).toBe(0);
+  });
+
+  // QA 2026-12-04: a station with a flat fee and no threshold showed "Free".
+  it("always charges the flat fee when there is no free-delivery threshold", () => {
+    const flat = { deliveryFee: 50, freeDeliveryAbove: 0 };
+    for (const subtotal of [50, 100, 400, 1150]) expect(deliveryFeeForStation(subtotal, flat)).toBe(50);
+  });
+
+  it("is free for a station that charges no delivery fee", () => {
+    expect(deliveryFeeForStation(400, { deliveryFee: 0, freeDeliveryAbove: 0 })).toBe(0);
   });
 });
 
@@ -117,5 +127,20 @@ describe("computeCartTotals", () => {
     );
     expect(totals.deposit).toBe(0);
     expect(totals.total).toBe(820);
+  });
+});
+
+describe("feeStations", () => {
+  const stations = [{ id: "a", deliveryFee: 150, freeDeliveryAbove: 1200 }];
+  const lines = [{ businessId: "a", quantity: 1, unitPrice: 300 }];
+
+  it("keeps the station's delivery fee for delivery", () => {
+    expect(computeCartTotals(lines, feeStations(stations, "delivery")).total).toBe(450);
+  });
+
+  it("drops the delivery fee for pickup, as the server does", () => {
+    const totals = computeCartTotals(lines, feeStations(stations, "pickup"));
+    expect(totals.deliveryFee).toBe(0);
+    expect(totals.total).toBe(300);
   });
 });

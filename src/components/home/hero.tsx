@@ -1,66 +1,127 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { easeOut } from "@/lib/constants";
-import { HeroSlider } from "@/components/home/hero-slider";
-import { HERO_SLIDES, HERO_SLIDE_INTERVAL } from "@/config/hero-slides";
-import { usePrefersReducedMotion } from "@/lib/motion";
+import Image from "next/image";
+import { ArrowRight, Banknote, MapPin, ShieldCheck, Store } from "lucide-react";
+import waterCans from "@/assets/images/hero/water-cans-bg.webp";
 import { useOrderEntry } from "@/components/order/order-entry-provider";
-import { Button } from "@/components/ui/button";
+import { useOrderSession } from "@/components/order/order-session-provider";
+import { addressLabel } from "@/components/layout/site-header";
+import { cn } from "@/lib/utils";
 
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]";
+
+/**
+ * The opening of the home page, one markup for every width. Phones get a
+ * compact blue card so the categories and stations are already on screen;
+ * tablets get a bigger card; from `lg` it splits into copy with an address
+ * field on the left and a framed photo on the right.
+ */
 export function Hero() {
-  const reduce = usePrefersReducedMotion();
   const { startOrder } = useOrderEntry();
-
-  const actions = (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-3 max-[379px]:gap-2">
-      <Button
-        size="lg"
-        onClick={startOrder}
-        className="rounded-full px-7 font-semibold max-[379px]:flex-1 max-[379px]:px-3 max-[379px]:text-sm"
-        style={{ backgroundColor: "var(--brand)" }}
-      >
-        Order now
-        <ArrowRight className="size-4" aria-hidden />
-      </Button>
-      <Link
-        href="/browse"
-        className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 text-[15px] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 max-[379px]:flex-1 max-[379px]:justify-center max-[379px]:px-3 max-[379px]:text-sm"
-      >
-        Browse stations
-      </Link>
-    </div>
-  );
+  const { address } = useOrderSession();
+  const location = addressLabel(address);
 
   return (
-    <section className="relative isolate flex min-h-[max(70svh,520px)] w-full flex-col overflow-hidden bg-black lg:min-h-[520px]">
-      <HeroSlider slides={HERO_SLIDES} interval={HERO_SLIDE_INTERVAL} />
+    <section
+      aria-labelledby="hero-title"
+      className="mx-auto w-full max-w-[1200px] px-4 pt-4 sm:px-6 md:pt-6 lg:pt-12 xl:pt-16"
+    >
+      <div className="relative isolate flex min-h-[176px] overflow-hidden rounded-xl bg-[var(--brand)] text-white md:min-h-[300px] md:rounded-2xl lg:grid lg:min-h-0 lg:grid-cols-12 lg:items-center lg:gap-10 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:text-foreground xl:gap-14">
+        {/* The photo: behind the card on phones and tablets, framed beside the copy from lg. */}
+        <div className="absolute inset-y-0 right-0 -z-10 w-[62%] md:w-1/2 lg:relative lg:z-0 lg:order-2 lg:col-span-5 lg:aspect-[4/5] lg:max-h-[600px] lg:w-auto lg:overflow-hidden lg:rounded-2xl lg:bg-[var(--brand)] lg:shadow-layered">
+          <Image
+            src={waterCans}
+            alt="Rows of 20 litre water cans at a refill station"
+            fill
+            fetchPriority="high"
+            loading="eager"
+            placeholder="blur"
+            sizes="(min-width: 1200px) 460px, (min-width: 1024px) 40vw, (min-width: 768px) 50vw, 62vw"
+            className="object-cover opacity-70 md:opacity-90 lg:opacity-100"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-r from-[var(--brand)] via-[var(--brand)]/40 to-transparent lg:hidden"
+          />
+          <div className="absolute bottom-5 left-5 hidden max-w-[290px] items-center gap-3 rounded-lg bg-white px-4 py-3.5 shadow-float lg:flex xl:bottom-6 xl:left-6">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-success-soft text-success">
+              <Banknote className="size-5" aria-hidden />
+            </span>
+            <span className="flex flex-col">
+              <span className="text-sm font-bold text-foreground">Pay on delivery</span>
+              <span className="text-[13px] text-muted-foreground">Cash or M-Pesa to the rider</span>
+            </span>
+          </div>
+        </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-[calc(50%_-_7.25rem)] z-20 -translate-y-1/2 px-5 lg:hidden">
-        <p className="mx-auto max-w-[34rem] text-center font-display text-4xl font-semibold leading-[1.08] tracking-tight text-white [text-shadow:0_2px_18px_rgba(2,18,40,0.8)] sm:text-5xl">
-          {HERO_SLIDES[0].headline}
-        </p>
-      </div>
+        <div className="flex max-w-[17rem] flex-col gap-2 p-5 md:max-w-[24rem] md:justify-center md:gap-3 md:p-10 lg:order-1 lg:col-span-7 lg:max-w-none lg:gap-6 lg:p-0">
+          <span className="hidden h-8 items-center gap-2 self-start rounded-full bg-aqua-soft px-3 text-[13px] font-bold text-[#00707d] lg:inline-flex">
+            <span className="size-[7px] rounded-full bg-aqua" aria-hidden />
+            Water delivery from local refill stations
+          </span>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[34rem] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:hidden">
-        <div className="flex justify-center">{actions}</div>
-      </div>
+          <h1
+            id="hero-title"
+            className="text-balance font-display text-[26px] font-bold leading-[1.1] md:text-[40px] md:leading-[1.05] lg:text-[3.25rem] lg:leading-[1.02] lg:tracking-tight xl:text-[4.25rem]"
+          >
+            <span className="lg:block">Clean water,</span> at your door.
+          </h1>
 
-      <div className="pointer-events-none relative z-20 mx-auto hidden w-full max-w-[1100px] flex-1 items-center px-4 pb-10 pt-10 sm:px-6 lg:flex lg:px-8">
-        <motion.div
-          initial={reduce ? false : { y: 16, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: easeOut }}
-          className="pointer-events-none max-w-[520px]"
-        >
-          <p className="font-display text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {HERO_SLIDES[0].headline}
+          <p className="max-w-[34rem] text-pretty xl:max-w-[37rem] text-sm leading-relaxed text-[#e1f1ff] md:text-base lg:text-lg lg:text-muted-foreground xl:text-xl xl:leading-relaxed">
+            Order from verified refill stations near you.{" "}
+            <span className="md:hidden">Pay when it arrives.</span>
+            <span className="hidden md:inline">Compare prices, choose delivery or pickup, and pay when it arrives.</span>
           </p>
 
-          <div className="mt-7">{actions}</div>
-        </motion.div>
+          {/* Phones and tablets: one button into the ordering flow. */}
+          <button
+            type="button"
+            onClick={startOrder}
+            className="mt-1.5 inline-flex h-11 items-center gap-1.5 self-start rounded-full bg-white px-5 text-sm font-bold text-[var(--brand)] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98] md:mt-3 md:h-12 md:px-6 md:text-[15px] lg:hidden"
+          >
+            Order water
+            <ArrowRight className="size-4" aria-hidden />
+          </button>
+
+          {/* Desktop: the address field is the one call to action above the fold. */}
+          <div className="mt-2 hidden w-full max-w-[36rem] items-center gap-2 rounded-xl border border-border bg-white p-2 shadow-card lg:flex">
+            <button
+              type="button"
+              onClick={startOrder}
+              className={cn(
+                "flex h-13 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 text-left text-base transition-colors hover:bg-surface-2",
+                focusRing
+              )}
+            >
+              <MapPin className="size-5 shrink-0 text-[var(--brand)]" aria-hidden />
+              <span className={location ? "truncate font-semibold text-foreground" : "truncate text-muted-foreground"}>
+                {location || "Enter your estate or street"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={startOrder}
+              className={cn(
+                "inline-flex h-13 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-6 text-[15px] font-bold text-white transition-colors hover:bg-[var(--cta-hover)]",
+                focusRing
+              )}
+            >
+              Find stations
+              <ArrowRight className="size-4" aria-hidden />
+            </button>
+          </div>
+
+          <ul className="hidden flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-muted-foreground lg:flex">
+            <li className="inline-flex items-center gap-2">
+              <ShieldCheck className="size-[18px] text-[var(--brand)]" aria-hidden />
+              Verified refill stations
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <Store className="size-[18px] text-[var(--brand)]" aria-hidden />
+              Delivery or pickup
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );
